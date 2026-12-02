@@ -1,0 +1,37 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use csv;
+use dipper;
+
+pub fn dipper_verify_install() -> i64 {
+    let records = di_parse("name,note\r\nAda,\"x,y\"\r\nBo,\"two\r\nlines with \"\"marks\"\"\"\r\n");
+    if !(di_ok(records) && di_bad_row(records, 2) == -1) { return 1; }
+    if !(args_at(di_cell(records, 1, 1), 0) == "x,y") { return 2; }
+    if !(args_at(di_cell(records, 2, 1), 0) == "two\r\nlines with \"marks\"") { return 3; }
+    if !(args_len(di_cell(records, 3, 0)) == 0) { return 4; }
+    let empty_cell = di_cell(di_parse("v,"), 0, 1);
+    if !(args_len(empty_cell) == 1 && args_at(empty_cell, 0) == "") { return 5; }
+    if !(args_len(di_parse("")) == 0 && args_len(di_parse("\n")) == 2) { return 6; }
+    if !(!di_ok(di_parse("\"abc")) && !di_ok(di_parse("bare\"")) && !di_ok(di_parse("\"closed\"x"))) { return 7; }
+    if !(di_bad_row(di_parse("a,b\nc"), 2) == 1 && di_bad_row(di_parse("\""), 2) == -2) { return 8; }
+    if !(args_at(di_cell(di_parse(" x ,雪"), 0, 0), 0) == " x " && args_at(di_cell(di_parse(" x ,雪"), 0, 1), 0) == "雪") { return 9; }
+    if !(len(di_shape([0, 4])) == 0 && at(di_shape([1]), 1) == 2.0 && at(di_shape([]), 0) == 0.0) { return 10; }
+    if !(args_at(di_cell(di_parse("\"\"\"\""), 0, 0), 0) == "\"") { return 11; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn dipper_check_name(code: i64) -> str {
+    if code == 1 { return "rectangular table"; }
+    if code == 2 { return "quoted comma"; }
+    if code == 3 { return "embedded CRLF and quote"; }
+    if code == 4 { return "terminal CRLF"; }
+    if code == 5 { return "trailing empty cell"; }
+    if code == 6 { return "empty input and blank line"; }
+    if code == 7 { return "malformed quoting"; }
+    if code == 8 { return "width error versus syntax error"; }
+    if code == 9 { return "spaces and UTF-8"; }
+    if code == 10 { return "token stream"; }
+    if code == 11 { return "escaped quote as only data"; }
+    ""
+}
