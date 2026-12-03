@@ -1,0 +1,7 @@
+use batch;
+
+fn main() {
+    println!(dipper_batch_header());
+    println!(dipper_batch_record("[]"));
+    println!(dipper_batch_record("1"));
+}
